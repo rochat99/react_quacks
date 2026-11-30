@@ -36,3 +36,11 @@ export const randomToken = (bag) => {
 
 // console.log(startingBag)
 // console.log(randomToken(startingBag))
+
+export const startingPlayer = {
+    vp: 0,
+    money: 0,
+    rubies: 1,
+    droplet: 0,
+    flask: true
+}
