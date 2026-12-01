@@ -3,6 +3,8 @@ import './App.css'
 import { startingBag, randomToken, startingPlayer
 } from './gameLogic'
 import mainTrack from './data/mainTrack.json'
+import PlayerStats from './components/PlayerStats'
+import Bag from './components/Bag'
 
 const gamePhases = ["Brewing", "Die Roll", "Green Resolution", "Purple Resolution", "Black resolution", "Rubies", "Victory Points", "Shop", "Ruby Shop", "Rat Tails"]
 
@@ -79,18 +81,9 @@ function App() {
 
     const nextPhase = Math.min(phaseIndex + 1, gamePhases.length - 1)
     setPhaseIndex(nextPhase)
-// const gamePhases = ["Brewing", "Die Roll", "Green Resolution", "Purple Resolution", "Black resolution", "Rubies", "Victory Points", "Shop", "Ruby Shop", "Rat Tails"]
 
+    //check phase object to run functions depending on what phase it is and don't run anything if th key doesn't exist (?.())
     phaseObject[gamePhases[nextPhase]]?.()
-    // if (gamePhases[nextPhase] === "Rubies") {
-    //   getRubies()
-    // } else if (gamePhases[nextPhase] === "Victory Points") {
-    //   handleTotalVP()
-    // } else if (gamePhases[nextPhase] === "Shop") {
-    //   getMoney()
-    // } else if (gamePhases[nextPhase] === "Ruby Shop") {
-    //   setPlayer({...player, money: 0})
-    // }
   }
 
 
@@ -102,35 +95,11 @@ function App() {
       <h2>Current Phase: {gamePhases[phaseIndex]}</h2>
       {brewOver && <button onClick={handlePhaseIndex}>Next Phase</button>}
 
-      <h3>Player Resources</h3>
-      <p>Victory Points: {player.vp}</p>
-      <p>Money: {player.money}</p>
-      <p>Rubies: {player.rubies}</p>
-      <p>{player.flask ? "Flask is full" : "Flask is empty"}</p>
+      <PlayerStats player={player}/>
 
-      <p>Chips in bag: {bag.length}</p>
-      <button onClick={handleDraw} disabled={brewOver}>Draw</button>
-      <button onClick={handleStopDrawing} disabled={brewOver}>Stop</button>
-      {lastChip && <p>Drawn Chip: {lastChip.colour}, {lastChip.value}</p>}
+      <Bag bag={bag} onDraw={handleDraw} brewOver={brewOver} onStopDrawing={handleStopDrawing}/>
 
-      <p>Chips in cauldron: {cauldron.length}</p>
-
-      <p>Boomberry Sum: {totalWhites}</p>
-      {exploded && <p>Your cauldron exploded!</p>}
       
-      <p>Chip Position: {lastTokenPosition}</p>
-      { brewOver && 
-        <>
-          <p>Money Scored: {scoringSpace.money}</p>
-          <p>VP Scored: {scoringSpace.vp}</p>
-          <p>Rubies Scored: {scoringSpace.ruby ? "Yes" : "No"}</p>
-        </>
-      }
-      <ul>
-        {cauldron.map((token, i) => (
-          <li key={i}>{token.colour}, {token.value}</li>
-        ))}
-      </ul>
     </>
   )
 }
