@@ -1,10 +1,19 @@
 import { useState } from 'react'
 import './App.css'
+
+//JS
 import { startingBag, randomToken, startingPlayer
 } from './gameLogic'
+
+//DATA
 import mainTrack from './data/mainTrack.json'
+import ingredients from './data/ingredients.json'
+
+//COMPONENTS
 import PlayerStats from './components/PlayerStats'
 import Bag from './components/Bag'
+import Cauldron from './components/Cauldron'
+import Shop from './components/Shop'
 
 const gamePhases = ["Brewing", "Die Roll", "Green Resolution", "Purple Resolution", "Black resolution", "Rubies", "Victory Points", "Shop", "Ruby Shop", "Rat Tails"]
 
@@ -18,9 +27,6 @@ function App() {
   
 
   //VARIABLES.......................................
-
-  //variable to hold last chip drawn from cauldron
-  const lastChip = cauldron.at(-1)
 
   //variable for white token value count
   const totalWhites = cauldron.reduce((total, token) => total + (token.colour === "white" ? token.value : 0), 0)
@@ -41,6 +47,8 @@ function App() {
 
   //variable for long disable button condition
   const brewOver = stopDrawing || exploded || bag.length === 0 || isOnLastSpace
+
+  const currentPhase = gamePhases[phaseIndex]
 
 
   //HANDLERS.........................................
@@ -92,13 +100,19 @@ function App() {
     <>
       <h1>Quacks</h1>
 
-      <h2>Current Phase: {gamePhases[phaseIndex]}</h2>
+      <h2>Current Phase: {currentPhase}</h2>
       {brewOver && <button onClick={handlePhaseIndex}>Next Phase</button>}
 
       <PlayerStats player={player}/>
 
-      <Bag bag={bag} onDraw={handleDraw} brewOver={brewOver} onStopDrawing={handleStopDrawing}/>
+      {currentPhase === "Brewing" ? 
+        <>
+          <Bag bag={bag} onDraw={handleDraw} brewOver={brewOver} onStopDrawing={handleStopDrawing}/>
 
+          <Cauldron cauldron={cauldron} totalWhites={totalWhites} exploded={exploded} lastTokenPosition={lastTokenPosition} brewOver={brewOver} scoringSpace={scoringSpace}/>
+        </> : 
+        currentPhase === "Shop" ? <Shop player={player}/> : null
+      }
       
     </>
   )

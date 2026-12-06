@@ -1,4 +1,8 @@
-export default function Cauldron({cauldron, lastChip, totalWhites, exploded, lastTokenPosition, brewOver, scoringSpace}) {
+export default function Cauldron({cauldron, totalWhites, exploded, lastTokenPosition, brewOver, scoringSpace}) {
+
+    //variable to hold last chip drawn from cauldron
+    const lastChip = cauldron.at(-1)
+
     return(
         <>
             {lastChip && <p>Drawn Chip: {lastChip.colour}, {lastChip.value}</p>}
