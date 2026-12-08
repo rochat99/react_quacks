@@ -2,7 +2,7 @@ import { useState } from 'react'
 import './App.css'
 
 //JS
-import { startingBag, randomToken, startingPlayer
+import { startingBag, randomToken, startingPlayer, stock
 } from './gameLogic'
 
 //DATA
@@ -24,6 +24,7 @@ function App() {
   const [stopDrawing, setStopDrawing] = useState(false)
   const [phaseIndex, setPhaseIndex] = useState(0)
   const [player, setPlayer] = useState({...startingPlayer})
+  const [supply, setSupply] = useState({...stock})
   
 
   //VARIABLES.......................................
@@ -111,7 +112,7 @@ function App() {
 
           <Cauldron cauldron={cauldron} totalWhites={totalWhites} exploded={exploded} lastTokenPosition={lastTokenPosition} brewOver={brewOver} scoringSpace={scoringSpace}/>
         </> : 
-        currentPhase === "Shop" ? <Shop player={player}/> : null
+        currentPhase === "Shop" ? <Shop player={player} supply={supply}/> : null
       }
       
     </>
