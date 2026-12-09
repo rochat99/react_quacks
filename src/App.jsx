@@ -2,7 +2,7 @@ import { useState } from 'react'
 import './App.css'
 
 //JS
-import { startingBag, randomToken, startingPlayer
+import { startingBag, randomToken, startingPlayer, stock
 } from './gameLogic'
 
 //DATA
@@ -24,6 +24,7 @@ function App() {
   const [stopDrawing, setStopDrawing] = useState(false)
   const [phaseIndex, setPhaseIndex] = useState(0)
   const [player, setPlayer] = useState({...startingPlayer})
+  const [supply, setSupply] = useState(stock)
   
 
   //VARIABLES.......................................
@@ -98,6 +99,15 @@ function App() {
   
   return (
     <>
+    <ul>
+      {Object.keys(supply).map((colour) => <li key={colour}>{colour}
+        <ul>
+          {Object.keys(supply[colour]).map(value => <li key={value}>{value}, {supply[colour][value]}</li>)}  
+        </ul>  
+      </li>)}
+    </ul>
+      
+
       <h1>Quacks</h1>
 
       <h2>Current Phase: {currentPhase}</h2>
