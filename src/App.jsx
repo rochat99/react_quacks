@@ -24,7 +24,7 @@ function App() {
   const [stopDrawing, setStopDrawing] = useState(false)
   const [phaseIndex, setPhaseIndex] = useState(0)
   const [player, setPlayer] = useState({...startingPlayer})
-  const [supply, setSupply] = useState(stock)
+  const [supply, setSupply] = useState({...stock})
   
 
   //VARIABLES.......................................
@@ -121,7 +121,7 @@ function App() {
 
           <Cauldron cauldron={cauldron} totalWhites={totalWhites} exploded={exploded} lastTokenPosition={lastTokenPosition} brewOver={brewOver} scoringSpace={scoringSpace}/>
         </> : 
-        currentPhase === "Shop" ? <Shop player={player}/> : null
+        currentPhase === "Shop" ? <Shop player={player} supply={supply}/> : null
       }
       
     </>
