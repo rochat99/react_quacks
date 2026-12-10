@@ -10,8 +10,8 @@ export default function Shop({player, supply}) {
     //FUNCTIONS
     const cantAfford = (cost) => player.money < cost
 
-    const handleCart = (colour, name, value, cost) => {
-        const newItem = {colour, name, value, cost}
+    const handleCart = (colour, value) => {
+        const newItem = {colour, value}
         setError("")
 
         if (cart.length === 2) {
@@ -26,15 +26,30 @@ export default function Shop({player, supply}) {
 
     }
 
+    const handleRemoveItem = (item) => {
+        const updatedCart = cart.filter((object) => object.colour !== item.colour)
+        setCart(updatedCart)
+        setError("")
+    }
+
+    //VARIABLES
+    const cartCost = cart.reduce((sum, item) => { return sum + ingredients[item.colour].cost[item.value]}, 0)
+    const playerFunds = player.money - cartCost
 
     return (
         <>
             <h1>SHOP</h1>
-            <h2>Available Funds: {player.money}</h2>
+            <h2>Available Funds: {playerFunds}</h2>
 
             <h2>CART</h2>
-            {cart.length > 0 ?  cart.map(info => <p key={info.colour}>{info.name} {info.value}, {info. cost}</p>) : "Cart is empty"}
+            {cart.length > 0 ?  cart.map(info => (
+                <div key={info.colour}>
+                    <p>{ingredients[info.colour].name} {info.value}, {ingredients[info.colour].cost[info.value]}</p>
+                    <button onClick={() => handleRemoveItem(info)}>Remove</button>
+                </div>))
+             : "Cart is empty"}
             {error !== "" ? error : null}
+            <p>CART TOTAL: {cartCost}</p>
 
             <h2>{ingredients.orange.name}</h2>
             <p>{ingredients.orange.effect}</p>
@@ -42,7 +57,7 @@ export default function Shop({player, supply}) {
                 <div key={value}>
                     <p>{value}: {ingredients.orange.cost[value]}</p>
                     <p>{supply["orange"][value]} left</p>
-                    <button onClick={() => handleCart("orange", ingredients.orange.name, value, ingredients.orange.cost[value])} disabled={cantAfford(ingredients.orange.cost[value])}>Purchase</button>
+                    <button onClick={() => handleCart("orange", value)} disabled={cantAfford(ingredients.orange.cost[value])}>Purchase</button>
                 </div>
             ))}
         </>
