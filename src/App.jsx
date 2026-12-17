@@ -59,6 +59,12 @@ function App() {
 
   const getMoney = () => setPlayer({...player, money: scoringSpace.money})
 
+  const roundReset = () => {
+    setStopDrawing(false)
+    setBag([...bag, ...cauldron])
+    setCauldron([])
+  }
+
   //deconstruct chip and the new bag with the chip taken out, set the player bag and the last chip drawn
   const handleDraw = () => {
     //don't draw from an empty bag
@@ -79,6 +85,7 @@ function App() {
 
   //object to hold each phase's functions
   const phaseObject = {
+    "Brewing": roundReset,
     "Rubies": getRubies,
     "Victory Points": handleTotalVP,
     "Shop": getMoney,
@@ -86,15 +93,38 @@ function App() {
   }
 
   //progress through phases and call functions as needed
-  const handlePhaseIndex = () => {
+  const handlePhaseIndex = (override = null) => {
 
-    const nextPhase = Math.min(phaseIndex + 1, gamePhases.length - 1)
+    let nextPhase = Math.min(phaseIndex + 1, gamePhases.length - 1)
+    
+    if (currentPhase === "Victory Points" && exploded) {
+      nextPhase = gamePhases.indexOf("Ruby Shop")
+    } else if (override === "Shop") {
+      nextPhase = gamePhases.indexOf("Shop")
+    } else if (currentPhase === "Rat Tails") { 
+      nextPhase = 0
+    }
     setPhaseIndex(nextPhase)
 
     //check phase object to run functions depending on what phase it is and don't run anything if th key doesn't exist (?.())
     phaseObject[gamePhases[nextPhase]]?.()
   }
 
+  const handleShop = (cart) => {
+    let supplyChange = {}
+
+    for (let i = 0; i < cart.length; i++) {
+      const chipColour = cart[i].colour
+      const chipValue = cart[i].value
+      const cartItem = {[chipColour]: {...supply[chipColour], [chipValue]: supply[chipColour][chipValue] -1}}
+      supplyChange = {...supplyChange, ...cartItem}
+    }
+
+    handlePhaseIndex()
+    setBag([...bag, ...cart])
+
+    setSupply({...supply, ...supplyChange})
+  }
 
   
   return (
@@ -106,7 +136,6 @@ function App() {
         </ul>  
       </li>)}
     </ul>
-      
 
       <h1>Quacks</h1>
 
@@ -121,7 +150,7 @@ function App() {
 
           <Cauldron cauldron={cauldron} totalWhites={totalWhites} exploded={exploded} lastTokenPosition={lastTokenPosition} brewOver={brewOver} scoringSpace={scoringSpace}/>
         </> : 
-        currentPhase === "Shop" ? <Shop player={player} supply={supply}/> : null
+        currentPhase === "Shop" ? <Shop player={player} supply={supply} onShop={handleShop}/> : null
       }
       
     </>

@@ -1,17 +1,17 @@
 import {useState} from 'react'
 import ingredients from '../data/ingredients.json'
 
-export default function Shop({player, supply}) {
+export default function Shop({player, supply, onShop}) {
 
     //STATES
     const [cart, setCart] = useState([])
     const [error, setError] = useState("")
 
     //FUNCTIONS
-    const cantAfford = (cost) => player.money < cost
+    const cantPurchase = (cost, colour, value) => playerFunds < cost || supply[colour][value] === 0
 
     const handleCart = (colour, value) => {
-        const newItem = {colour, value}
+        const newItem = {colour, value: Number(value)}
         setError("")
 
         if (cart.length === 2) {
@@ -50,6 +50,7 @@ export default function Shop({player, supply}) {
              : "Cart is empty"}
             {error !== "" ? error : null}
             <p>CART TOTAL: {cartCost}</p>
+            <button onClick={() => onShop(cart)}>Done Shopping</button>
 
             <h2>{ingredients.orange.name}</h2>
             <p>{ingredients.orange.effect}</p>
@@ -57,7 +58,7 @@ export default function Shop({player, supply}) {
                 <div key={value}>
                     <p>{value}: {ingredients.orange.cost[value]}</p>
                     <p>{supply["orange"][value]} left</p>
-                    <button onClick={() => handleCart("orange", value)} disabled={cantAfford(ingredients.orange.cost[value])}>Purchase</button>
+                    <button onClick={() => handleCart("orange", value)} disabled={cantPurchase(ingredients.orange.cost[value], "orange", value)}>Purchase</button>
                 </div>
             ))}
         </>
