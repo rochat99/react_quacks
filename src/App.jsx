@@ -14,6 +14,7 @@ import PlayerStats from './components/PlayerStats'
 import Bag from './components/Bag'
 import Cauldron from './components/Cauldron'
 import Shop from './components/Shop'
+import ExplodedModal from './components/ExplodedModal'
 
 const gamePhases = ["Brewing", "Die Roll", "Green Resolution", "Purple Resolution", "Black resolution", "Rubies", "Victory Points", "Shop", "Ruby Shop", "Rat Tails"]
 
@@ -129,18 +130,18 @@ function App() {
   
   return (
     <>
-    <ul>
+    {/* <ul>
       {Object.keys(supply).map((colour) => <li key={colour}>{colour}
         <ul>
           {Object.keys(supply[colour]).map(value => <li key={value}>{value}, {supply[colour][value]}</li>)}  
         </ul>  
       </li>)}
-    </ul>
+    </ul> */}
 
       <h1>Quacks</h1>
 
       <h2>Current Phase: {currentPhase}</h2>
-      {brewOver && <button onClick={handlePhaseIndex}>Next Phase</button>}
+      {brewOver && !(exploded && currentPhase === "Rubies") && <button onClick={handlePhaseIndex}>Next Phase</button>}
 
       <PlayerStats player={player}/>
 
@@ -150,6 +151,9 @@ function App() {
 
           <Cauldron cauldron={cauldron} totalWhites={totalWhites} exploded={exploded} lastTokenPosition={lastTokenPosition} brewOver={brewOver} scoringSpace={scoringSpace}/>
         </> : 
+
+        currentPhase === "Rubies" && exploded ? <ExplodedModal onPhaseIndex={handlePhaseIndex}/> :
+
         currentPhase === "Shop" ? <Shop player={player} supply={supply} onShop={handleShop}/> : null
       }
       
