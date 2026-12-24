@@ -26,6 +26,7 @@ function App() {
   const [phaseIndex, setPhaseIndex] = useState(0)
   const [player, setPlayer] = useState({...startingPlayer})
   const [supply, setSupply] = useState({...stock})
+  const [dieResult, setDieResult] = useState(null)
   
 
   //VARIABLES.......................................
@@ -52,10 +53,19 @@ function App() {
 
   const currentPhase = gamePhases[phaseIndex]
 
+  const dieFaces = [
+    {"label": "1 VP", "reward": () => handleTotalVP(1)},
+    {"label": "1 VP", "reward": () => handleTotalVP(1)},
+    {"label": "2 VP", "reward": () => handleTotalVP(2)},
+    {"label": "1 Ruby", "reward": () => getRubies(true)},
+    {"label": "1 Pumpkin", "reward": () => addChipToBag([{"colour": "orange", "value": 1}])},
+    {"label": "Droplet Forward", "reward": () => setPlayer({...player, "droplet": player.droplet + 1})}
+  ]
+
 
   //HANDLERS.........................................
-  const getRubies = () => {
-    if (scoringSpace.ruby) {setPlayer({...player, rubies: player.rubies + 1})}
+  const getRubies = (check) => {
+    if (check) {setPlayer({...player, rubies: player.rubies + 1})}
   }
 
   const getMoney = () => setPlayer({...player, money: scoringSpace.money})
@@ -82,20 +92,11 @@ function App() {
   const handleStopDrawing = () => setStopDrawing(true)
 
   //adds total vp for player
-  const handleTotalVP = () => setPlayer({...player, vp: player.vp + scoringSpace.vp})
-
-  //object to hold each phase's functions
-  const phaseObject = {
-    "Brewing": roundReset,
-    "Rubies": getRubies,
-    "Victory Points": handleTotalVP,
-    "Shop": getMoney,
-    "Ruby Shop": () => setPlayer({...player, money: 0})
-  }
+  const handleTotalVP = (score) => setPlayer({...player, vp: player.vp + score})
 
   //progress through phases and call functions as needed
   const handlePhaseIndex = (override = null) => {
-
+    
     let nextPhase = Math.min(phaseIndex + 1, gamePhases.length - 1)
     
     if (currentPhase === "Victory Points" && exploded) {
@@ -111,20 +112,41 @@ function App() {
     phaseObject[gamePhases[nextPhase]]?.()
   }
 
-  const handleShop = (cart) => {
+  const addChipToBag = (chip) => {
     let supplyChange = {}
 
-    for (let i = 0; i < cart.length; i++) {
-      const chipColour = cart[i].colour
-      const chipValue = cart[i].value
+    for (let i = 0; i < chip.length; i++) {
+      const chipColour = chip[i].colour
+      const chipValue = chip[i].value
       const cartItem = {[chipColour]: {...supply[chipColour], [chipValue]: supply[chipColour][chipValue] -1}}
       supplyChange = {...supplyChange, ...cartItem}
     }
 
-    handlePhaseIndex()
-    setBag([...bag, ...cart])
+    setBag([...bag, ...chip])
 
     setSupply({...supply, ...supplyChange})
+  }
+
+  const handleShop = (cart) => {
+    
+    addChipToBag(cart)
+    handlePhaseIndex()
+  }
+
+  const handleRoll = () => {
+    const index = Math.floor(Math.random()*dieFaces.length)
+    setDieResult(dieFaces[index].label)
+    dieFaces[index].reward()
+  }
+
+
+  //object to hold each phase's functions
+  const phaseObject = {
+    "Brewing": () => roundReset(),
+    "Rubies": () => getRubies(scoringSpace.ruby),
+    "Victory Points": () => handleTotalVP(scoringSpace.vp),
+    "Shop": () => getMoney(),
+    "Ruby Shop": () => setPlayer({...player, money: 0})
   }
 
   
@@ -134,7 +156,7 @@ function App() {
       <h1>Quacks</h1>
 
       <h2>Current Phase: {currentPhase}</h2>
-      {brewOver && !(exploded && currentPhase === "Rubies") && <button onClick={handlePhaseIndex}>Next Phase</button>}
+      {brewOver && !(exploded && currentPhase === "Rubies") && <button onClick={() => handlePhaseIndex()}>Next Phase</button>}
 
       <PlayerStats player={player}/>
 
