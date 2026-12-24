@@ -129,13 +129,6 @@ function App() {
   
   return (
     <>
-    <ul>
-      {Object.keys(supply).map((colour) => <li key={colour}>{colour}
-        <ul>
-          {Object.keys(supply[colour]).map(value => <li key={value}>{value}, {supply[colour][value]}</li>)}  
-        </ul>  
-      </li>)}
-    </ul>
 
       <h1>Quacks</h1>
 
